@@ -1,0 +1,117 @@
+---
+---
+{% assign media_label = entry.preview_alt | default: entry.title | strip_html | escape %}
+{% assign venue = entry.journal | default: entry.booktitle | default: entry.school | default: entry.publisher %}
+<article class="publication-row" id="{{ entry.key | escape }}">
+  {% if entry.preview_video or entry.preview %}
+    <div class="publication-media">
+      {% if entry.preview_video %}
+        <video
+          controls
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-label="{{ media_label }}"
+          {% if entry.preview_poster %}
+            poster="{{ entry.preview_poster | relative_url | escape }}"
+          {% endif %}
+        >
+          <source src="{{ entry.preview_video | relative_url | escape }}" type="video/mp4">
+          <a href="{{ entry.preview_video | relative_url | escape }}">Open the video</a>
+        </video>
+        <button type="button" class="publication-play" data-publication-toggle="{{ entry.title | strip_html | escape }}" hidden></button>
+      {% else %}
+        {% assign preview = entry.preview %}
+        {% assign preview_start = preview | slice: 0 %}
+        {% unless preview contains '://' or preview_start == '/' %}
+          {% assign preview = preview | prepend: '/assets/img/publication_preview/' %}
+        {% endunless %}
+        <picture>
+          {% if entry.preview_poster %}
+            <source media="(prefers-reduced-motion: reduce)" srcset="{{ entry.preview_poster | relative_url | escape }}">
+          {% endif %}
+          <img src="{{ preview | relative_url | escape }}" alt="{{ media_label }}" loading="lazy" decoding="async">
+        </picture>
+      {% endif %}
+    </div>
+  {% else %}
+    <div class="publication-media publication-media-empty" aria-hidden="true"></div>
+  {% endif %}
+
+  <div class="publication-info">
+    <p class="publication-title">{{ entry.title }}</p>
+    {% if entry.author_array.size > 0 %}
+      <p class="publication-authors">
+        {%- for author in entry.author_array -%}
+          {%- unless forloop.first %}, {% endunless -%}
+          {%- assign first_name = author.first | remove: '*' | strip -%}
+          {%- assign last_name = author.last | remove: '*' | strip -%}
+          {%- if site.scholar.first_name contains first_name and site.scholar.last_name contains last_name -%}
+            <strong>
+              {{- author.first | escape }}
+              {{ author.last | escape -}}
+            </strong>
+          {%- else -%}
+            {{ author.first | escape }}
+            {{ author.last | escape }}
+          {%- endif -%}
+        {%- endfor -%}
+      </p>
+    {% endif %}
+    {% if venue %}
+      {% assign year_prefix = entry.year | append: ' ' %}
+      {% assign venue_prefix = venue | slice: 0, year_prefix.size %}
+      {% if entry.year and venue_prefix == year_prefix %}
+        {% assign venue = venue | remove_first: year_prefix %}
+      {% endif %}
+      <p class="publication-venue">
+        <cite>{{ venue }}</cite>
+      </p>
+    {% endif %}
+    {% if entry.note %}
+      <p class="publication-note">{{ entry.note }}</p>
+    {% endif %}
+
+    {% if entry.pdf or entry.doi or entry.arxiv or entry.website or entry.code or entry.video or entry.url or entry.html %}
+      <div class="publication-links">
+        {% if entry.pdf %}
+          {% assign pdf = entry.pdf %}
+          {% assign pdf_start = pdf | slice: 0 %}
+          {% unless pdf contains '://' or pdf_start == '/' %}{% assign pdf = pdf | prepend: '/assets/pdf/' %}{% endunless %}
+          <a href="{{ pdf | relative_url | escape }}">PDF</a>
+        {% endif %}
+        {% if entry.doi -%}
+          <a href="https://doi.org/{{ entry.doi | escape }}">Paper</a>
+        {%- endif %}
+        {% if entry.arxiv -%}
+          <a href="https://arxiv.org/abs/{{ entry.arxiv | escape }}">arXiv</a>
+        {%- endif %}
+        {% if entry.html %}
+          {% assign html = entry.html %}
+          {% assign html_start = html | slice: 0 %}
+          {% unless html contains '://' or html_start == '/' %}{% assign html = html | prepend: '/assets/html/' %}{% endunless %}
+          <a href="{{ html | relative_url | escape }}">HTML</a>
+        {% endif %}
+        {% if entry.website -%}
+          <a href="{{ entry.website | relative_url | escape }}">Project</a>
+        {%- endif %}
+        {% if entry.code -%}
+          <a href="{{ entry.code | relative_url | escape }}">Code</a>
+        {%- endif %}
+        {% if entry.video -%}
+          <a href="{{ entry.video | relative_url | escape }}">Video</a>
+        {%- endif %}
+        {% if entry.url -%}
+          <a href="{{ entry.url | relative_url | escape }}">Web</a>
+        {%- endif %}
+      </div>
+    {% endif %}
+    {% if entry.abstract %}
+      <details class="publication-details">
+        <summary>Abstract</summary>
+        <p>{{ entry.abstract }}</p>
+      </details>
+    {% endif %}
+  </div>
+</article>

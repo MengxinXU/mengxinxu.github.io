@@ -1,0 +1,31 @@
+{% assign homepage_url = '' %}
+{% unless page.permalink == '/' %}
+  {% assign homepage_url = '/' | relative_url %}
+{% endunless %}
+<link rel="stylesheet" href="{{ '/assets/css/homepage.css' | relative_url }}">
+<header id="home">
+  <nav
+    id="navbar"
+    class="navbar navbar-light homepage-nav {% if site.navbar_fixed %}fixed-top{% else %}sticky-top{% endif %}"
+    aria-label="Main navigation"
+    {% if site.show_homepage_nav == false %}
+      hidden
+    {% endif %}
+  >
+    <div class="container homepage-nav-inner">
+      <a class="homepage-home-link" href="{{ homepage_url }}#home">Home</a>
+      <div class="homepage-nav-links">
+        <a href="{{ homepage_url }}#about">About</a>
+        <a href="{{ homepage_url }}#publications">Publications</a>
+        <a href="{{ homepage_url }}#service">Service</a>
+        {% if site.enable_darkmode %}
+          <button id="light-toggle" type="button" aria-label="Change color theme" title="Change color theme">
+            <i class="fa-half-sun-moon" id="light-toggle-system" aria-hidden="true"></i>
+            <i class="fa-solid fa-moon" id="light-toggle-dark" aria-hidden="true"></i>
+            <i class="fa-solid fa-sun" id="light-toggle-light" aria-hidden="true"></i>
+          </button>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+</header>
